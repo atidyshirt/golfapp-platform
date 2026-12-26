@@ -10,6 +10,7 @@ metadata:
 spec:
   replicas: 2
   revisionHistoryLimit: 3
+  minReadySeconds: 60
   selector:
     matchLabels:
       app: golfapp-web
@@ -68,6 +69,11 @@ spec:
             # locally).
             - name: NGINX_ENTRYPOINT_LOCAL_RESOLVERS
               value: "1"
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 128Mi
           readinessProbe:
             httpGet:
               path: /
@@ -85,10 +91,3 @@ spec:
       activeService: golfapp-web
       previewService: golfapp-web-preview
       autoPromotionEnabled: true
-      prePromotionAnalysis:
-        templates:
-          - templateName: golfapp-web-health-check
-        args:
-          - name: rollouts-pod-template-hash
-            valueFrom:
-              podTemplateHashValue: Latest

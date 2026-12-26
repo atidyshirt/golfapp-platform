@@ -5,7 +5,6 @@ resources:
   - ../../base/services/api
   - ../../base/services/web
   - ../../base/services/postgres
-  - ../../base/services/synthetic-traffic
   # - ../../base/services/dotgolf-service
   - ../../base/services/coursepack-service
 

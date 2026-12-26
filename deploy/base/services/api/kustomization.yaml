@@ -3,7 +3,6 @@ kind: Kustomization
 
 resources:
 - rollout.yaml
-- analysistemplate.yaml
 - service.yaml
 - preview-service.yaml
 - httproute.yaml

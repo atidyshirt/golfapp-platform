@@ -11,18 +11,16 @@ Synced by the real home-server homelab cluster's ArgoCD, via `addons/addon-golfa
 deploy/
   base/
     services/
-      api/               golfapp-api: Rollout (blue/green+preview), AnalysisTemplate, Service, preview Service, HTTPRoute, preview HTTPRoute
+      api/               golfapp-api: Rollout (blue/green+preview), Service, preview Service, HTTPRoute, preview HTTPRoute
       web/               golfapp-web: same shape as api/
       dotgolf-service/   golfapp-dotgolf-service: Rollout (still canary), Service, canary Service only -- no
                          HTTPRoute, deliberately: cluster-internal only, called by
                          apps/api's DotGolfMembershipProvider, never exposed publicly
       postgres/          golfapp-postgres: prod StatefulSet + bootstrap job
-      synthetic-traffic/ golfapp-synthetic-traffic: low-rate curl-loop Deployment, gives the
-                         AnalysisTemplates above enough request volume to have a signal
     mocks/
       postgres/          lightweight postgres:16-alpine shim (emptyDir) for preview envs
   overlays/
-    production/          aggregates base/services/{api,web,postgres,synthetic-traffic}; this is what
+    production/          aggregates base/services/{api,web,postgres,coursepack-service}; this is what
                          home-server's ArgoCD Application points at
     pr-preview/           aggregates base/services/{api,web} + base/mocks/postgres, patched down to
                          single-replica/canary for per-PR preview namespaces
@@ -31,10 +29,8 @@ deploy/
 `api` and `web` use Argo Rollouts' `blueGreen` strategy: `activeService`/`previewService` let Argo
 Rollouts manage two distinct Services (no service mesh needed) so the in-flight rollout is reachable
 on its own hostname (`golf-api-preview.homelab.arpa`, `golf-preview.homelab.arpa`) before promoting.
-Promotion itself is automatic - each Rollout's `prePromotionAnalysis` gates on an `AnalysisTemplate`
-querying the cluster's Prometheus, and Argo Rollouts promotes (or aborts) on its own. See
-[`docs/rollout-automation.md`](docs/rollout-automation.md) for the full design, thresholds, and
-known gaps.
+Promotion is automatic when the new pods stay ready. See
+[`docs/rollout-automation.md`](docs/rollout-automation.md).
 
 ```bash
 kubectl argo rollouts get rollout golfapp-api -n golf --watch

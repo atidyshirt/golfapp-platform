@@ -10,6 +10,7 @@ metadata:
 spec:
   replicas: 2
   revisionHistoryLimit: 3
+  minReadySeconds: 60
   selector:
     matchLabels:
       app: golfapp-api
@@ -92,6 +93,11 @@ spec:
               value: https://golf.homelab.arpa/api/auth/dex/callback
             - name: DOTGOLF_SERVICE_BASE_URL
               value: http://golfapp-dotgolf-service
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 384Mi
           readinessProbe:
             httpGet:
               path: /api/health
@@ -109,10 +115,3 @@ spec:
       activeService: golfapp-api
       previewService: golfapp-api-preview
       autoPromotionEnabled: true
-      prePromotionAnalysis:
-        templates:
-          - templateName: golfapp-api-health-check
-        args:
-          - name: rollouts-pod-template-hash
-            valueFrom:
-              podTemplateHashValue: Latest

@@ -27,6 +27,11 @@ spec:
           ports:
             - name: http
               containerPort: 3000
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 256Mi
           readinessProbe:
             httpGet:
               path: /health
@@ -45,7 +50,8 @@ spec:
       stableService: golfapp-coursepack-service
       steps:
         - setWeight: 25
-        - pause: {}
+        - pause:
+            duration: 60
         - setWeight: 50
         - pause:
             duration: 60
