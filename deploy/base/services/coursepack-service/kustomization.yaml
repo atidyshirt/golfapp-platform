@@ -8,4 +8,4 @@ resources:
 images:
 - name: ghcr.io/atidyshirt/golfapp-coursepack-service
   newName: ghcr.io/atidyshirt/golfapp-coursepack-service
-  newTag: b5d1ee6082b73c9566eec25836b4a71d3a3c64ba
+  newTag: ce632ac37973de392a8c4828a54c2e9251866267
