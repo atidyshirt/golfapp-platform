@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: golfapp-web-preview
+  labels:
+    tailscale.com/proxy-class: low-mtu
+  annotations:
+    tailscale.com/http-redirect: "true"
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: golfapp-web-preview
+      port:
+        number: 80
+  tls:
+    - hosts: [golf-preview]

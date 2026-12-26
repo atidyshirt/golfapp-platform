@@ -5,7 +5,7 @@ Applies to `deploy/base/services/api` and `deploy/base/services/web`.
 ## How a release goes live
 
 - `previewService` sends traffic to the new version as soon as its pods exist. Inspect it at
-  `golf-api-preview.<domain>` or `golf-preview.<domain>`.
+  `golf-preview.<tailnet>.ts.net`.
 - `activeService` keeps the old version live until all new pods are ready for 60 seconds
   (`minReadySeconds`). Then Argo Rollouts promotes the new version automatically.
 - If the new pods crash or never become ready, the old version stays live.
