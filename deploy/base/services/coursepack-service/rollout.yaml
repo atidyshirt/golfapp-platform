@@ -1,9 +1,6 @@
-# Same argoproj.io Rollout pattern as ../dotgolf-service/rollout.yaml. No
-# HTTPRoute anywhere in this app's deploy/ (deliberately, mirroring
-# dotgolf-service): this service is cluster-internal only, called by
-# apps/api (not wired in yet, future work) over the cluster network,
-# never exposed publicly. canary-service.yaml still exists for in-cluster
-# canary inspection (e.g. port-forward) before promoting.
+# No HTTPRoute, deliberately: this service is cluster-internal only,
+# called by apps/api. canary-service.yaml exists for in-cluster canary
+# inspection (e.g. port-forward) before promoting.
 apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
