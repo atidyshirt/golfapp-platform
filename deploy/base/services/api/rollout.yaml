@@ -26,6 +26,8 @@ spec:
             - name: http
               containerPort: 3000
           env:
+            - name: COURSEPACK_SERVICE_BASE_URL
+              value: http://golfapp-coursepack-service
             - name: DB_HOST
               value: golfapp-postgres
             - name: DB_PORT
