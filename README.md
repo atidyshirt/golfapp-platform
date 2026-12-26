@@ -27,13 +27,13 @@ deploy/
 
 `api` and `web` use Argo Rollouts' `blueGreen` strategy: `activeService`/`previewService` let Argo
 Rollouts manage two distinct Services (no service mesh needed) so the in-flight rollout is reachable
-on its own hostname (`golf-api-preview.homelab.arpa`, `golf-preview.homelab.arpa`) before promoting.
+on its own hostname (`golf-preview.<tailnet>.ts.net`) before promoting.
 Promotion is automatic when the new pods stay ready. See
 [`docs/rollout-automation.md`](docs/rollout-automation.md).
 
 ```bash
 kubectl argo rollouts get rollout golfapp-api -n golf --watch
-# ...inspect https://golf-api-preview.homelab.arpa...
+# ...inspect https://golf-preview.<tailnet>.ts.net...
 kubectl argo rollouts abort golfapp-api -n golf   # only needed to force-fail a stuck/bad rollout
 ```
 

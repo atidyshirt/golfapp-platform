@@ -11,6 +11,16 @@ replacements:
   - source:
       kind: Rollout
       name: golfapp-api
+      fieldPath: metadata.annotations.addons_tailnet_domain
+    targets:
+      - select:
+          kind: Rollout
+          name: golfapp-api
+        fieldPaths:
+          - spec.template.metadata.annotations.addons_tailnet_domain
+  - source:
+      kind: Rollout
+      name: golfapp-api
       fieldPath: metadata.annotations.addons_domain
     targets:
       - select:
