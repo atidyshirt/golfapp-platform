@@ -49,18 +49,8 @@ spec:
             # wired up yet - see app.module.ts's synchronize: comment).
             - name: NODE_ENV
               value: development
-            # Where auth redirects send the browser back to - must match
-            # the web HTTPRoute's real hostname (golf.<domain>, not the
-            # golfapp-web Service name, and https:// - the gateway
-            # terminates TLS). Was previously wrong on both counts (AWP-58),
-            # which broke the post-login redirect regardless of OAuth
-            # provider config. Shared by preview and active pods (one
-            # Rollout template) - a preview-hosted login currently redirects
-            # back to the active host, not golf-api-preview; a known
-            # follow-up, not fixed here since it needs host-aware redirect
-            # logic, not just a corrected static value.
             - name: FRONTEND_ORIGIN
-              value: https://golf.homelab.arpa
+              value: https://golf.komodo-arctic.ts.net
             # DexStrategy (apps/api/src/app/auth/dex.strategy.ts) - golfapp
             # registered as a Dex static client (id: golfapp), not talking to
             # Auth0 directly, per home-server's use-standalone-dex-for-sso
@@ -86,13 +76,8 @@ spec:
                 secretKeyRef:
                   name: oidc-dex
                   key: golfapp
-            # Same shared-template limitation as FRONTEND_ORIGIN above - both
-            # golf.homelab.arpa and golf-preview.homelab.arpa are registered
-            # as valid Dex redirect URIs, but this static value means
-            # preview logins still redirect back to the active host
-            # post-callback until AWP-59's host-aware routing fix lands.
             - name: DEX_CALLBACK_URL
-              value: https://golf.homelab.arpa/api/auth/dex/callback
+              value: https://golf.komodo-arctic.ts.net/api/auth/dex/callback
           resources:
             requests:
               memory: 128Mi
