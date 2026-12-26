@@ -12,4 +12,4 @@ resources:
 images:
 - name: ghcr.io/atidyshirt/golfapp-api
   newName: ghcr.io/atidyshirt/golfapp-api
-  newTag: c3d0300dbeb17f981f8056310c5b09e442fad11c
+  newTag: b5d1ee6082b73c9566eec25836b4a71d3a3c64ba
