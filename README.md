@@ -1,6 +1,6 @@
 # golfapp-platform
 
-Deploy-side gitops repo for [golfapp](https://github.com/atidyshirt/golf-ai-experiment) (a private Nx monorepo with 3 independently-deployed apps: `api`, `web`, `dotgolf-service`). Structure is modeled on
+Deploy-side gitops repo for [golfapp](https://github.com/atidyshirt/golf-ai-experiment) (a private Nx monorepo with 3 independently-deployed apps: `api`, `web`, `coursepack-service`). Structure is modeled on
 [homelab-app-template](https://github.com/atidyshirt/homelab-app-template)/[homelab-deploy-template](https://github.com/atidyshirt/homelab-deploy-template) — kept as a separate repo from golfapp itself so the pipeline's own image-tag-bump commits never collide with app commits, and so cluster/platform concerns stay decoupled from golfapp's own code and issue tracking.
 
 Synced by the real home-server homelab cluster's ArgoCD, via `addons/addon-golfapp-appset.yaml` in [home-server](https://github.com/atidyshirt/home-server) — a `clusters` generator whose single ArgoCD `Application` points at `deploy/overlays/production`, the aggregating root kustomization. `bootstrap/argocd/projects.yaml`'s `golf-application` `AppProject` scopes it to the `golf` namespace.
@@ -13,9 +13,8 @@ deploy/
     services/
       api/               golfapp-api: Rollout (blue/green+preview), Service, preview Service, HTTPRoute, preview HTTPRoute
       web/               golfapp-web: same shape as api/
-      dotgolf-service/   golfapp-dotgolf-service: Rollout (still canary), Service, canary Service only -- no
-                         HTTPRoute, deliberately: cluster-internal only, called by
-                         apps/api's DotGolfMembershipProvider, never exposed publicly
+      coursepack-service/ golfapp-coursepack-service: Rollout (canary), Service, canary Service only -- no
+                         HTTPRoute, deliberately: cluster-internal only, called by apps/api
       postgres/          golfapp-postgres: prod StatefulSet + bootstrap job
     mocks/
       postgres/          lightweight postgres:16-alpine shim (emptyDir) for preview envs
@@ -46,5 +45,5 @@ This repo used to bootstrap its own local `kind` cluster + standalone ArgoCD (ap
 
 ## Onboarding a new app in this monorepo
 
-1. Add `deploy/base/services/<app>/` here, modeled on `deploy/base/services/api/` (or `deploy/base/services/dotgolf-service/` if it's cluster-internal only), then add it to `deploy/overlays/production/kustomization.yaml`'s `resources:` list — `golfapp-appset.yaml`'s ArgoCD `Application` picks it up automatically on next sync, no changes needed in home-server.
+1. Add `deploy/base/services/<app>/` here, modeled on `deploy/base/services/api/` (or `deploy/base/services/coursepack-service/` if it's cluster-internal only), then add it to `deploy/overlays/production/kustomization.yaml`'s `resources:` list — `golfapp-appset.yaml`'s ArgoCD `Application` picks it up automatically on next sync, no changes needed in home-server.
 2. Add a `trigger-<app>.yml` in golfapp's `.github/workflows/`, matching the existing `trigger-api.yml` pattern.

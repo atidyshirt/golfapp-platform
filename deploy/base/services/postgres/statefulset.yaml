@@ -1,6 +1,6 @@
 # StatefulSet, not a Rollout/Deployment - stable storage identity matters
 # for a database in a way it doesn't for the stateless api/web/
-# dotgolf-service apps, and canary/rolling-update semantics don't apply
+# coursepack-service apps, and canary/rolling-update semantics don't apply
 # to a single-instance datastore. Same postgres:16-alpine image as
 # golfapp's docker-compose.yml.
 apiVersion: apps/v1
