@@ -22,6 +22,18 @@ kubectl argo rollouts promote golfapp-api -n golf
 kubectl argo rollouts undo golfapp-api -n golf
 ```
 
+## Database migrations
+
+- The live API runs with `NODE_ENV=production`. PR previews and local Tilt use `development`, where
+  the API makes its own schema and allows the demo login.
+- In production, the `migrate` init container runs `node migrate.js` from the new image before the new
+  API starts. If it fails, the new pods never become ready and the old version stays live.
+- The old version runs until promotion, so each migration must also work with the previous API version.
+
+```bash
+kubectl logs -n golf -l app=golfapp-api -c migrate
+```
+
 ## Follow-ups
 
 - Expose Prometheus metrics from the API, then add an error-rate gate.

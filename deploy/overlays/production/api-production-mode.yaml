@@ -1,0 +1,34 @@
+- op: test
+  path: /spec/template/spec/containers/0/env/6/name
+  value: NODE_ENV
+- op: replace
+  path: /spec/template/spec/containers/0/env/6/value
+  value: production
+- op: add
+  path: /spec/template/spec/initContainers
+  value:
+    - name: migrate
+      image: set-by-replacement
+      command: [node, migrate.js]
+      env:
+        - name: DB_HOST
+          value: golfapp-postgres
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: golfapp
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: golfapp-postgres
+              key: POSTGRES_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: golfapp-postgres
+              key: POSTGRES_PASSWORD
+      resources:
+        requests:
+          memory: 128Mi
+        limits:
+          memory: 384Mi
