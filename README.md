@@ -21,8 +21,8 @@ deploy/
   overlays/
     production/          aggregates base/services/{api,web,postgres,coursepack-service}; this is what
                          home-server's ArgoCD Application points at
-    pr-preview/           aggregates base/services/{api,web} + base/mocks/postgres, patched down to
-                         single-replica/canary for per-PR preview namespaces
+    pr-preview/           aggregates base/services/{api,web} + base/mocks/postgres, patched to a
+                         plain canary for per-PR preview namespaces
 ```
 
 `api` and `web` use Argo Rollouts' `blueGreen` strategy: `activeService`/`previewService` let Argo

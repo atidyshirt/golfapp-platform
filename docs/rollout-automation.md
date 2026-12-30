@@ -13,6 +13,17 @@ Applies to `deploy/base/services/api` and `deploy/base/services/web`.
 The gate does not detect HTTP errors or slow responses. It does not depend on Prometheus, so a
 release works when the monitoring stack is off.
 
+## One copy of each service
+
+`api`, `web` and `coursepack-service` each run one pod. The cluster is one Raspberry Pi, so a second
+pod uses memory and does not protect against a Pi failure.
+
+- A release still starts the new pod first. The old pod stops only after the new pod is ready, so
+  two pods run for a short time.
+- If a pod crashes, that service is down until the pod restarts and is ready.
+- `coursepack-service` uses a canary. With one pod, the 25% and 50% steps both run one old pod and
+  one new pod, so each pod gets about half of the requests.
+
 ## Manual overrides
 
 ```bash

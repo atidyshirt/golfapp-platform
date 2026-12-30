@@ -8,7 +8,7 @@ metadata:
     addons_domain: placeholder-domain
     docs: docs/rollout-automation.md
 spec:
-  replicas: 2
+  replicas: 1
   revisionHistoryLimit: 3
   minReadySeconds: 60
   selector:
