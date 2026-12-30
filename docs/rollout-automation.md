@@ -13,6 +13,15 @@ Applies to `deploy/base/services/api` and `deploy/base/services/web`.
 The gate does not detect HTTP errors or slow responses. It does not depend on Prometheus, so a
 release works when the monitoring stack is off.
 
+## Manual overrides
+
+```bash
+kubectl argo rollouts get rollout golfapp-api -n golf --watch
+kubectl argo rollouts abort golfapp-api -n golf
+kubectl argo rollouts promote golfapp-api -n golf
+kubectl argo rollouts undo golfapp-api -n golf
+```
+
 ## Database migrations
 
 - The live API runs with `NODE_ENV=production`. PR previews and local Tilt use `development`, where
@@ -23,15 +32,6 @@ release works when the monitoring stack is off.
 
 ```bash
 kubectl logs -n golf -l app=golfapp-api -c migrate
-```
-
-## Manual overrides
-
-```bash
-kubectl argo rollouts get rollout golfapp-api -n golf --watch
-kubectl argo rollouts abort golfapp-api -n golf
-kubectl argo rollouts promote golfapp-api -n golf
-kubectl argo rollouts undo golfapp-api -n golf
 ```
 
 ## Follow-ups
