@@ -1,0 +1,52 @@
+name: PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    name: Validate manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned tools
+        env:
+          # Keep kustomize and Helm the same as in the ArgoCD release that the cluster runs:
+          # https://github.com/argoproj/argo-cd/blob/v3.5.1/hack/tool-versions.sh
+          KUSTOMIZE_VERSION: 5.8.1
+          KUSTOMIZE_SHA256: 029a7f0f4e1932c52a0476cf02a0fd855c0bb85694b82c338fc648dcb53a819d
+          KUBECONFORM_VERSION: 0.8.0
+          KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+          fetch() {
+            curl -fsSL --retry 3 -o "$2" "$1"
+            echo "$3  $2" | sha256sum --check
+          }
+          fetch "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" kustomize.tar.gz "$KUSTOMIZE_SHA256"
+          tar -xzf kustomize.tar.gz -C "$bin" kustomize
+          fetch "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" kubeconform.tar.gz "$KUBECONFORM_SHA256"
+          tar -xzf kubeconform.tar.gz -C "$bin" kubeconform
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Render and validate the overlays
+        # An explicit bash shell sets pipefail, so a failed render fails the check.
+        shell: bash
+        env:
+          CRD_CATALOG: https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+        run: |
+          status=0
+          for overlay in production pr-preview; do
+            echo "== $overlay =="
+            kustomize build "deploy/overlays/$overlay" \
+              | kubeconform -strict -summary -schema-location default -schema-location "$CRD_CATALOG" \
+              || status=1
+          done
+          exit "$status"
