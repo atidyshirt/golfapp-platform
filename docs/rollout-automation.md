@@ -13,6 +13,18 @@ Applies to `deploy/base/services/api` and `deploy/base/services/web`.
 The gate does not detect HTTP errors or slow responses. It does not depend on Prometheus, so a
 release works when the monitoring stack is off.
 
+## Database migrations
+
+- The live API runs with `NODE_ENV=production`. PR previews and local Tilt use `development`, where
+  the API makes its own schema and allows the demo login.
+- In production, the `migrate` init container runs `node migrate.js` from the new image before the new
+  API starts. If it fails, the new pods never become ready and the old version stays live.
+- The old version runs until promotion, so each migration must also work with the previous API version.
+
+```bash
+kubectl logs -n golf -l app=golfapp-api -c migrate
+```
+
 ## Manual overrides
 
 ```bash

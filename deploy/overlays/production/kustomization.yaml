@@ -50,3 +50,19 @@ replacements:
         options:
           delimiter: '.'
           index: 1
+  - source:
+      kind: Rollout
+      name: golfapp-api
+      fieldPath: spec.template.spec.containers.[name=api].image
+    targets:
+      - select:
+          kind: Rollout
+          name: golfapp-api
+        fieldPaths:
+          - spec.template.spec.initContainers.[name=migrate].image
+
+patches:
+  - path: api-production-mode.yaml
+    target:
+      kind: Rollout
+      name: golfapp-api
